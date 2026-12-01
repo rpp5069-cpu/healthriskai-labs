@@ -1,6 +1,8 @@
 # HealthRiskAI course infrastructure: Apache Kafka and a small Apache Spark cluster (Labs 3 and up), plus Apache
 # Hadoop HDFS for the data lake (Labs 5 and up). HDFS is in the "hdfs" profile, so it only starts when you turn that
 # profile on first: in PowerShell run  $env:COMPOSE_PROFILES = "hdfs"   (macOS / Linux: export COMPOSE_PROFILES=hdfs)
+# From Lab 7, the "ml" profile adds MLflow (and the Python tools for the model scripts), and the optional "mongodb"
+# profile adds MongoDB, for example:  $env:COMPOSE_PROFILES = "hdfs,ml"   or   "hdfs,ml,mongodb"
 #
 # Run every command from this folder (the repository folder):
 #   docker compose up -d        start everything in the background
@@ -12,6 +14,7 @@
 #   Spark cluster:           http://localhost:8081
 #   A running Spark job:     http://localhost:4040
 #   HDFS data lake:          http://localhost:9870
+#   MLflow (Labs 7 and up):  http://localhost:5050
 #
 # Only this repository folder is shared with the containers, mounted at /opt/healthriskai.
 # The licensed IQVIA file goes in data/iqvia/ and is never committed; never put real patient records here.
@@ -125,8 +128,55 @@ services:
       timeout: 3s
       retries: 24
 
+  mlflow:
+    build: ./infra/ml                                  # built once, the first time the ml profile starts
+    image: healthriskai-ml:1
+    profiles: ["ml"]
+    hostname: mlflow
+    working_dir: /opt/healthriskai
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--workers", "1",
+              "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--artifacts-destination", "/mlflow/artifacts"]
+    environment:
+      MLFLOW_TRACKING_URI: http://localhost:5000      # the lab scripts run inside this container
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"     # no background job workers: saves about 2.5 GB of memory
+      MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
+      MONGO_HOST: mongodb:27017
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./:/opt/healthriskai
+      - mlflow-data:/mlflow                           # runs and models are kept after docker compose down
+    ports:
+      - "127.0.0.1:5050:5000"   # MLflow web page
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    networks: [backend]
+
+  mongodb:
+    image: mongo:8.0
+    profiles: ["mongodb"]                              # optional: Option 2 in Labs 7 and 8
+    hostname: mongodb
+    command: ["--wiredTigerCacheSizeGB", "0.25"]       # keep memory use small on a laptop
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: healthriskai-lab      # local lab password: the database only listens on your computer
+    ports:
+      - "127.0.0.1:27017:27017"  # for MongoDB Compass
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    networks: [backend]
+
 volumes:
   spark-ivy:
+  mlflow-data:
 
 networks:
   backend:

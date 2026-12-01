@@ -1,8 +1,8 @@
 # HealthRiskAI Labs (CSC 894)
 
 Lab files for the CSC 894 capstone. Over the semester you build **HealthRiskAI**, a pipeline that turns healthcare
-claims into a patient risk score. It uses only free, open-source tools that run together on your own laptop with
-Docker.
+treatment data into forecasts of patient visits. It uses only free, open-source tools that run together on your own
+laptop with Docker.
 
 > **Data.** The labs use the IQVIA National Medical and Treatment Audit (NMTA) extract that your instructor shares
 > in Canvas. It is licensed for this course only: keep it in `data/iqvia/` on your own computer, and never commit,
@@ -18,6 +18,8 @@ Docker.
 | Lab 4 | Run a Sprint 0 ETL pipeline on IQVIA-based patient visits: extract, transform, mask PHI, and load with Spark | `labs/lab04` |
 | Lab 5 | Set up the HDFS data lake, profile the raw IQVIA data, and write a Sprint 1 plan | `labs/lab05` |
 | Lab 6 | Execute Sprint 1: clean, check compliance, enrich, stream, and test the pipeline end to end | `labs/lab06` |
+| Lab 7 | Plan Sprint 2: inspect the curated data, build the governed feature contract, and (optionally) a MongoDB feature store | `labs/lab07` |
+| Lab 8 | Execute Sprint 2: train, track, and register baseline models in MLflow; check fairness; test end to end | `labs/lab08` |
 
 Open each lab from the link your instructor posts in Canvas when the lab opens. Work through the labs in order.
 Each lab's README has step-by-step instructions, the exact commands to type, and what you should see after each
@@ -53,20 +55,25 @@ You need these files on your computer from Lab 2 on. Pick one way:
 
 ```
 healthriskai-labs/
-├── compose.yaml        the course infrastructure: Kafka and Spark from Lab 3 on, HDFS from Lab 5 on
+├── compose.yaml        the course infrastructure: Kafka and Spark from Lab 3 on, HDFS from Lab 5 on,
+│                       MLflow (and optionally MongoDB) from Lab 7 on
 ├── bin/
 │   └── submit.sh       runs a PySpark script on the course Spark cluster
 ├── data/
 │   ├── iqvia/                   put the IQVIA file from Canvas here (never committed)
 │   ├── prepare_iqvia.py         checks the IQVIA file and makes the Lab 3 sample
 │   └── build_patient_visits.py  Lab 4: IQVIA visits with synthetic patient identities
+├── infra/
+│   └── ml/             the Python tools image for Labs 7 and up (MLflow, XGBoost, Evidently)
 ├── labs/
 │   ├── lab01/          Lab 1: preparation videos
 │   ├── lab02/          Lab 2: Docker install and test run (compose.yaml, site/)
 │   ├── lab03/          Lab 3: Kafka and Spark (streaming, batch, and hybrid ingestion)
 │   ├── lab04/          Lab 4: Sprint 0 ETL pipeline
 │   ├── lab05/          Lab 5: HDFS data lake, discovery profile, Sprint 1 plan template
-│   └── lab06/          Lab 6: Sprint 1 jobs (Days 1 to 5)
+│   ├── lab06/          Lab 6: Sprint 1 jobs (Days 1 to 5)
+│   ├── lab07/          Lab 7: feature contract, MongoDB feature store, Sprint 2 plan template
+│   └── lab08/          Lab 8: model training, fairness check, integration tests
 ├── scripts/
 │   ├── check-docker.ps1   environment check for Windows
 │   └── check-docker.sh    environment check for macOS and Linux

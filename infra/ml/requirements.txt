@@ -1,0 +1,8 @@
+mlflow==3.16.1
+xgboost==3.4.1
+evidently==0.7.23
+scikit-learn==1.8.0
+pandas==2.3.3
+pyarrow==22.0.0
+pymongo==4.20.2
+matplotlib==3.10.8

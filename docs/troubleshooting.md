@@ -188,3 +188,30 @@ restart Docker Desktop.
 **`Bind for 127.0.0.1:9870 failed: port is already allocated`**
 Another program or a leftover container is using the HDFS web port. Run `docker ps`, remove leftovers with
 `docker rm -f NAME`, and run `docker compose up -d` again.
+
+## Labs 7 and 8: MLflow and MongoDB
+
+**`no such service: mlflow` (or `mongodb`)**
+MLflow is in the Compose profile `ml`, and MongoDB in `mongodb`. Set the profiles in the PowerShell window you're
+using, then run your command again: `$env:COMPOSE_PROFILES = "hdfs,ml"` (Option 2: `"hdfs,ml,mongodb"`; macOS /
+Linux: `export COMPOSE_PROFILES=hdfs,ml`). Do this in every new window, and before `docker compose down`.
+
+**The first `docker compose up -d --build` takes a long time, or fails partway**
+The first start builds the Python tools image (`healthriskai-ml`), which downloads about 1 GB of Python packages. If
+the download is interrupted, run the same command again: Docker reuses the parts it already finished.
+
+**`data/ml/ml_features.csv not found: run labs/lab07/build_features.py first`**
+The Lab 8 scripts read the feature table that Lab 7 wrote to `data\ml`. Run the Lab 8, Part B3 commands again; the
+last one rebuilds it.
+
+**`RESOURCE_DOES_NOT_EXIST` or `Registered model alias baseline not found`**
+The fairness and integration scripts load the models by their `baseline` alias. Run `train_models.py` first, and
+check that both of its acceptance checks say PASS: the alias is only set on a version that passes.
+
+**`load_mongo.py` or `--source mongo` says it can't connect to `mongodb:27017`**
+The MongoDB container isn't running or isn't healthy yet. Check `docker compose ps`; if `mongodb` is missing, turn
+on the `mongodb` profile and run `docker compose up -d`.
+
+**`Bind for 127.0.0.1:5050 failed: port is already allocated`** (or `27017`)
+Another program is using the MLflow (or MongoDB) port, for example a MongoDB you installed yourself. Stop that
+program, or remove leftovers with `docker ps` and `docker rm -f NAME`, and run `docker compose up -d` again.
