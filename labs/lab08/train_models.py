@@ -13,10 +13,12 @@ beats the version that has the alias now.
 """
 import argparse
 import json
+import logging
 import os
 import sys
 import tempfile
 import time
+import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib
@@ -29,6 +31,9 @@ from mlflow.tracking import MlflowClient  # noqa: E402
 
 import models  # noqa: E402
 from models import contract  # noqa: E402
+
+warnings.filterwarnings("ignore")              # library notices that don't affect the lab
+logging.getLogger("mlflow").setLevel(logging.ERROR)
 
 p = argparse.ArgumentParser()
 p.add_argument("--source", choices=["file", "mongo"], default="file",
@@ -68,8 +73,8 @@ def alias_metric(name, metric):
     return client.get_run(version.run_id).data.metrics.get(metric)
 
 
-def register(run_id, name, passed, better):
-    version = mlflow.register_model(f"runs:/{run_id}/model", name)
+def register(model_uri, name, passed, better):
+    version = mlflow.register_model(model_uri, name)
     for k, v in tags.items():
         client.set_model_version_tag(name, version.version, k, v)
     if passed and better:
@@ -111,10 +116,10 @@ with mlflow.start_run(run_name=f"forecaster-{args.run_name}") as run:
             json.dump(contract.describe(), f, indent=2)
         mlflow.log_artifacts(d)
     sample = test[models.INPUT_COLUMNS].head(5)
-    mlflow.pyfunc.log_model(name="model", python_model=fm, code_paths=code, input_example=sample,
+    info = mlflow.pyfunc.log_model(name="model", python_model=fm, code_paths=code, input_example=sample,
                             signature=infer_signature(sample, fm.predict(None, sample)))
     current = alias_metric(models.FORECASTER, "wape")
-    fv = register(run.info.run_id, models.FORECASTER, beats_naive, current is None or a["wape"] < current)
+    fv = register(info.model_uri, models.FORECASTER, beats_naive, current is None or a["wape"] < current)
     forecaster_run = run.info.run_id
 
 # ---------- Track B: high-growth classifier ----------
@@ -134,10 +139,10 @@ with mlflow.start_run(run_name=f"classifier-{args.run_name}") as run:
         matrix.to_csv(os.path.join(d, "confusion_matrix.csv"))
         mlflow.log_artifacts(d)
     sample = test_c[models.INPUT_COLUMNS].head(5)
-    mlflow.pyfunc.log_model(name="model", python_model=cm, code_paths=code, input_example=sample,
+    info = mlflow.pyfunc.log_model(name="model", python_model=cm, code_paths=code, input_example=sample,
                             signature=infer_signature(sample, cm.predict(None, sample)))
     current = alias_metric(models.CLASSIFIER, "auc_roc")
-    cv = register(run.info.run_id, models.CLASSIFIER, meets_auc, current is None or c["auc_roc"] > current)
+    cv = register(info.model_uri, models.CLASSIFIER, meets_auc, current is None or c["auc_roc"] > current)
 
 
 

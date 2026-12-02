@@ -220,10 +220,18 @@ Then it tests the rules. You should see:
 > full year of history (`visits_lag_12`), and ends with December 2025, the last month that has a next month to
 > predict. All 2,892,144 visits are in the series (Check 1 in Part D2); the feature rows cover the months in between.
 
-**E2. Optional: look at it in MongoDB Compass.** If you have MongoDB Compass installed, connect to
-`mongodb://analyst:analyst-lab@localhost:27017/?authSource=healthriskai` and open `v_features_publishable`. Then try to
-open the `ml_features` collection: you are not allowed to. (These are local lab passwords; the database only listens
-on your own computer.)
+**E2. Optional: see the analyst role for yourself.** Run this one command, which signs in to MongoDB as `analyst`:
+
+```powershell
+docker compose exec mongodb mongosh "mongodb://analyst:analyst-lab@localhost:27017/healthriskai?authSource=healthriskai" --quiet --eval "print(db.v_features_publishable.countDocuments({})); db.ml_features.findOne()"
+```
+
+It prints `3635` (the analyst can read the publishable view), then `MongoServerError: not authorized on healthriskai
+to execute command { find: "ml_features" ... }` (the analyst can't read the full collection). Both lines mean the
+roles work. If you have MongoDB Compass installed, you can do the same there: paste
+`mongodb://analyst:analyst-lab@localhost:27017/?authSource=healthriskai` into Compass's **New Connection** box (not
+into PowerShell), open `v_features_publishable`, then try `ml_features`. (These are local lab passwords; the database
+only listens on your own computer.)
 
 ---
 

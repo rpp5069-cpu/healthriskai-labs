@@ -39,6 +39,7 @@ def load_features(source="file"):
     for c in ("service_month", "target_month"):
         df[c] = pd.to_datetime(df[c])
     df["small_cell_flag"] = df["small_cell_flag"].astype(str).str.lower() == "true"
+    df[contract.FEATURES] = df[contract.FEATURES].astype(float)  # one numeric type, whether read from CSV or MongoDB
     return df.sort_values(["product", "payer_group", "service_month"]).reset_index(drop=True)
 
 
@@ -90,7 +91,7 @@ class DemandForecaster(mlflow.pyfunc.PythonModel):
         ratio = self.model.predict(build_matrix(df))
         return np.where(df["visits_avg_3"] > 0, np.clip(ratio, 0, None) * df["visits_avg_3"], 0.0)
 
-    def predict(self, context, model_input, params=None):
+    def predict(self, context, model_input: pd.DataFrame, params=None):
         return pd.Series(self.forecast(model_input), name="forecast_visits")
 
 
@@ -111,7 +112,7 @@ class GrowthClassifier(mlflow.pyfunc.PythonModel):
     def probability(self, df):
         return self.model.predict_proba(build_matrix(df))[:, 1]
 
-    def predict(self, context, model_input, params=None):
+    def predict(self, context, model_input: pd.DataFrame, params=None):
         return pd.Series(self.probability(model_input), name="growth_probability")
 
 

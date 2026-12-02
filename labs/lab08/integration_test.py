@@ -8,8 +8,10 @@ Sprint 3) and scores every test row. Test 3 traces the lineage from the raw IQVI
 """
 import argparse
 import json
+import logging
 import os
 import sys
+import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mlflow  # noqa: E402
@@ -18,6 +20,9 @@ from mlflow.tracking import MlflowClient  # noqa: E402
 
 import models  # noqa: E402
 from models import contract  # noqa: E402
+
+logging.getLogger("mlflow").setLevel(logging.ERROR)
+warnings.filterwarnings("ignore")
 
 p = argparse.ArgumentParser()
 p.add_argument("--source", choices=["file", "mongo"], default="file")

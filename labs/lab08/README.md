@@ -85,8 +85,9 @@ The last job should end with the same five PASS checks as in Lab 7. **Option 2 o
 docker compose exec mlflow python labs/lab07/load_mongo.py
 ```
 
-**B4. Open MLflow** at <http://localhost:5050>. It's empty for now: no experiments with runs, and no registered
-models.
+**B4. Open MLflow** at <http://localhost:5050>. At the top of the left sidebar, switch from **GenAI** to **Model
+training**: this course trains classic machine-learning models, and the GenAI view shows only traces for AI apps. For
+now there are no runs and no registered models (only an empty experiment called Default).
 
 ---
 
@@ -121,8 +122,8 @@ Option 2 reads the features from the MongoDB views, as the read-only `model_trai
 docker compose exec mlflow python labs/lab08/train_models.py --source mongo
 ```
 
-This takes under a minute. MLflow prints a link for each run (they point inside the container; use
-<http://localhost:5050> instead). At the end you should see:
+This takes under a minute. MLflow prints a link for each run (`http://localhost:5000/...`); those point inside the
+container, so use <http://localhost:5050> in your browser instead. At the end you should see:
 
 ```text
 ================== Lab 8: Sprint 2 evaluation summary ==================
@@ -159,14 +160,18 @@ You can also try `--n-estimators` or `--learning-rate`. Each run registers a new
 `baseline` alias moves to it only if it passes the acceptance criterion **and** beats the version that has the alias
 now. With `--max-depth 5`, both models get slightly worse (WAPE 8.9%, AUC 0.729), so the alias stays on version 1.
 
-In MLflow (<http://localhost:5050>), open **Experiments** > **HealthRiskAI-Sprint2**. Tick the two forecaster runs and
-choose **Compare** to see their parameters and metrics side by side. Open a forecaster run and look at its
-**Artifacts**: the chart `forecast_vs_actual.png`, the test forecasts, the feature contract, and the model itself.
+In MLflow (<http://localhost:5050>, in the **Model training** view), open **Experiments** > **HealthRiskAI-Sprint2**,
+then **Runs** in the left sidebar. (If the experiment opens on an empty **Overview** page with traces, you are in the
+GenAI view: switch to **Model training**.) Tick the two forecaster runs (`forecaster-baseline` and
+`forecaster-deeper-trees`) and choose **Compare** to see their parameters and metrics side by side; turn on **Show diff
+only** to see just what changed. Then open `forecaster-baseline` and its **Artifacts** tab: the chart
+`forecast_vs_actual.png`, the test forecasts, and the feature contract.
 
-**D3. Look at the Model Registry.** In MLflow, open **Models**. You should see **HealthRiskAI-DemandForecaster** and
-**HealthRiskAI-GrowthClassifier**, each with its versions and the `@baseline` alias. Open a version: its tags record
-the feature path and the training and test months. **Take a screenshot of the Models page** showing both models and
-their aliases.
+**D3. Look at the Model Registry.** In MLflow, choose **Model registry** in the left sidebar (not the experiment's
+**Models** page, which lists every model logged, without aliases). You should see **HealthRiskAI-DemandForecaster** and
+**HealthRiskAI-GrowthClassifier**, each with its latest version and **baseline: Version 1** under **Aliased versions**.
+Open a model and then a version: its tags record the feature path and the training and test months. **Take a
+screenshot of the Registered Models page** showing both models and their aliases.
 
 ---
 
@@ -215,7 +220,9 @@ Evidently reports and tables saved in data/reports and logged to MLflow (run fai
 
 **E2. Open the Evidently reports.** In File Explorer, open `data\reports\forecaster_report.html` and
 `classifier_report.html` in your browser. They show the error distribution, predicted against actual, and (for the
-classifier) the ROC curve and confusion matrix.
+classifier) the ROC curve and confusion matrix. Ignore the forecaster report's MAPE (about 75%): it divides by each
+row's actual visits, and most small series have 0 or a handful of visits, so a miss of 2 visits counts as 100% or more.
+That is why this course uses WAPE, which divides the total error by the total visits.
 
 ---
 
@@ -290,7 +297,7 @@ delete them as well, run `docker compose down -v`, which also deletes Spark's do
 Submit one **sprint review document** (Word or PDF) with:
 
 1. **A screenshot of the evaluation summary** (Part D1), with both checks passing.
-2. **A screenshot of the MLflow Models page** (Part D3), showing both models with the `@baseline` alias, and one
+2. **A screenshot of the MLflow Registered Models page** (Part D3), showing both models with the `@baseline` alias, and one
    sentence on what your change in Part D2 did.
 3. **A screenshot of the fairness summary** (Part E1), with two or three sentences on what it shows.
 4. **A screenshot of the registry and lineage tests** (Part F2), with every check passing.

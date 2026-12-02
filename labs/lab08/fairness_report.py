@@ -10,6 +10,7 @@ compute the metrics for each payer group and, for the forecaster, for small and 
 Writes Evidently HTML reports to data/reports and logs everything to MLflow as a "fairness-audit" run.
 """
 import argparse
+import logging
 import os
 import sys
 import time
@@ -25,6 +26,8 @@ from evidently.presets import ClassificationPreset, RegressionPreset  # noqa: E4
 
 import models  # noqa: E402
 from models import contract  # noqa: E402
+
+logging.getLogger("mlflow").setLevel(logging.ERROR)
 
 warnings.filterwarnings("ignore")
 p = argparse.ArgumentParser()

@@ -141,6 +141,7 @@ services:
       MLFLOW_DISABLE_AGENT_HINT: "1"
       MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"     # no background job workers: saves about 2.5 GB of memory
       MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
+      GIT_PYTHON_REFRESH: quiet                       # no Git in this container: skip MLflow's Git lookup notice
       MONGO_HOST: mongodb:27017
       PYTHONUNBUFFERED: "1"
     volumes:
