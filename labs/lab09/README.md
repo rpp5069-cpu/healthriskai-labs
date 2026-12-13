@@ -24,15 +24,16 @@ kept after `docker compose down`), and the Lab 7 feature table is still in `data
 
 ---
 
-## Part A. Watch the preparation videos (about 30 minutes)
+## Part A. Watch the preparation videos (about 25 minutes)
 
 1. **Detect Data Drift in Python: Know When to Retrain Your Model** (Professor Py: AI Foundations, 8 minutes):
    <https://www.youtube.com/watch?v=m1Mr0oY3yQI>. What drift is, how a statistical test compares a new batch with a
    reference batch, and why drift is a signal to look before you retrain.
-2. **MLflow Model Registry Tutorial 2026: Model Versioning, Deployment & Rollback** (51 minutes):
-   <https://www.youtube.com/watch?v=B_-cMazKQmA>. Registered model versions, aliases, and rolling back to an earlier
-   version. It is long: watch until you are comfortable with versions and aliases, and come back to the rollback part
-   before Lab 10.
+2. **When to retrain machine learning models** (Evidently AI, 17 minutes):
+   <https://www.youtube.com/watch?v=oqyyVp-t5A8>. Retraining on a schedule versus retraining when a trigger such as
+   drift fires, the tradeoffs of each, and how to decide whether a new model should replace the current one. This is
+   the decision the Lab 9 pipeline makes every month. The video is from the makers of Evidently, the drift tool this lab
+   uses. For model versions and aliases, look back at the MLflow Model Registry part of the Lab 8 codebasics video.
 
 Optional reading: the MLflow Model Registry guide (<https://mlflow.org/docs/latest/ml/model-registry>), especially the
 section on aliases such as `@champion`, and the Evidently Data Drift preset
