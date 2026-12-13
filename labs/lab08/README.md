@@ -24,12 +24,13 @@ one-time download of about 1 GB.
 
 ---
 
-## Part A. Watch the preparation videos (about 45 minutes)
+## Part A. Watch the preparation videos (about 65 minutes)
 
 1. **Time Series Forecasting with XGBoost - Use python and machine learning to predict energy consumption** (Rob
-   Mulla) <https://www.youtube.com/watch?v=vV12dGe_Fho>
-2. **MLflow Tutorial for Beginners (2026) | Experiment Tracking + Model Registry Explained** (upGrad Learning)
-   <https://www.youtube.com/watch?v=BLX7NoFVY34>
+   Mulla, 23 minutes) <https://www.youtube.com/watch?v=vV12dGe_Fho>
+2. **MLFlow Tutorial | ML Ops Tutorial** (codebasics) <https://www.youtube.com/watch?v=6ngxBkx05Fs>. Watch up to
+   39:40: it covers experiment tracking (from 8:57) and the MLflow Model Registry (from 25:33). The last part sets up
+   a hosted server on DagsHub, which this course doesn't use.
 
 > These are third-party videos and may use different versions than this course. When they differ, follow these lab
 > instructions.
