@@ -22,14 +22,15 @@ the same amount, and the predictions are the same).
 
 ---
 
-## Part A. Watch the preparation videos (about 45 minutes)
+## Part A. Watch the preparation videos (about 40 minutes)
 
 1. **Model Deployment using FastAPI and MLflow Model Registry** (25 minutes):
    <https://www.youtube.com/watch?v=8laO3snNDpQ>. Loading a registered model into a FastAPI service and calling it.
    The video uses MLflow 2.0 and model *stages*; this course uses MLflow 3 and *aliases* (`@champion`), which replace
    stages. The idea is the same.
-2. **Load Testing FastAPI with Locust Python** (21 minutes): <https://www.youtube.com/watch?v=esIEW0aEKqk>. Writing a
-   Locust user class, running a load test, and reading the response-time results.
+2. **Load Testing your Machine Learning Application with Locust: Full Tutorial** (The Neural Maze, 17 minutes):
+   <https://www.youtube.com/watch?v=31lSQ2xyFCA>. Load testing a FastAPI model service running in Docker: writing the
+   locustfile, running the test, and reading the response-time charts. It's the same setup as this lab.
 
 Optional reading: FastAPI's guide to request bodies and Pydantic models
 (<https://fastapi.tiangolo.com/tutorial/body/>) and Locust's quick start
