@@ -22,6 +22,8 @@ data/dlq/
 data/lineage/
 data/ml/
 data/reports/
+data/alerts/
+data/serving/
 
 # Python cache
 __pycache__/
