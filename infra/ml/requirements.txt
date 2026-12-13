@@ -6,3 +6,6 @@ pandas==2.3.3
 pyarrow==22.0.0
 pymongo==4.20.2
 matplotlib==3.10.8
+fastapi==0.157.0
+uvicorn==0.55.0
+locust==2.46.7

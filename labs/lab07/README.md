@@ -22,8 +22,8 @@ product, payer group, and month, with the features, two targets, a small-cell fl
 
 1. **Applying Schema Validation in MongoDB Compass** (Colin Talks Tech)
    <https://www.youtube.com/watch?v=LG5rai5QB9g>
-2. **MongoDB Access Control - working with roles and privileges**
-   <https://www.youtube.com/watch?v=wKQoMKEXhOU>
+2. **MongoDB: User and Role Management for Database Security** (CodeLucky)
+   <https://www.youtube.com/watch?v=9ZJKQLk53wg>
 
 Both show governance ideas the feature contract uses: rules a record must meet before it is stored, and roles that
 limit who can read what. Option 2 builds them in MongoDB.

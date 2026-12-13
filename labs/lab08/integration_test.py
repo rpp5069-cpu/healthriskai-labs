@@ -36,8 +36,8 @@ fv = client.get_model_version_by_alias(models.FORECASTER, models.ALIAS)
 cv = client.get_model_version_by_alias(models.CLASSIFIER, models.ALIAS)
 forecaster = mlflow.pyfunc.load_model(f"models:/{models.FORECASTER}@{models.ALIAS}")
 classifier = mlflow.pyfunc.load_model(f"models:/{models.CLASSIFIER}@{models.ALIAS}")
-forecast = forecaster.predict(test[models.INPUT_COLUMNS]).to_numpy()
-prob = classifier.predict(models.labeled(test)[models.INPUT_COLUMNS]).to_numpy()
+forecast = models.score(forecaster, test)
+prob = models.score(classifier, models.labeled(test))
 series = test.groupby(["product", "payer_group"]).size()
 
 checks.append((f"Forecaster v{fv.version}: one forecast per test row ({len(forecast):,} = {len(test):,})",

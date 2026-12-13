@@ -3,6 +3,7 @@
 # profile on first: in PowerShell run  $env:COMPOSE_PROFILES = "hdfs"   (macOS / Linux: export COMPOSE_PROFILES=hdfs)
 # From Lab 7, the "ml" profile adds MLflow (and the Python tools for the model scripts), and the optional "mongodb"
 # profile adds MongoDB, for example:  $env:COMPOSE_PROFILES = "hdfs,ml"   or   "hdfs,ml,mongodb"
+# Lab 10's "serve" profile adds the prediction API:  $env:COMPOSE_PROFILES = "ml,serve"
 #
 # Run every command from this folder (the repository folder):
 #   docker compose up -d        start everything in the background
@@ -15,6 +16,7 @@
 #   A running Spark job:     http://localhost:4040
 #   HDFS data lake:          http://localhost:9870
 #   MLflow (Labs 7 and up):  http://localhost:5050
+#   Prediction API (Lab 10): http://localhost:8000/docs
 #
 # Only this repository folder is shared with the containers, mounted at /opt/healthriskai.
 # The licensed IQVIA file goes in data/iqvia/ and is never committed; never put real patient records here.
@@ -135,13 +137,17 @@ services:
     hostname: mlflow
     working_dir: /opt/healthriskai
     command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--workers", "1",
-              "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--artifacts-destination", "/mlflow/artifacts"]
+              "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--artifacts-destination", "/mlflow/artifacts",
+              # your browser (localhost) and the Lab 10 api container (mlflow) may call the server; no one else
+              "--allowed-hosts", "localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:*"]
     environment:
       MLFLOW_TRACKING_URI: http://localhost:5000      # the lab scripts run inside this container
       MLFLOW_DISABLE_AGENT_HINT: "1"
       MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"     # no background job workers: saves about 2.5 GB of memory
       MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
       GIT_PYTHON_REFRESH: quiet                       # no Git in this container: skip MLflow's Git lookup notice
+      MLFLOW_DISABLE_TELEMETRY: "true"                # no usage data sent from the course machines
+      DO_NOT_TRACK: "true"
       MONGO_HOST: mongodb:27017
       PYTHONUNBUFFERED: "1"
     volumes:
@@ -155,6 +161,36 @@ services:
       timeout: 5s
       retries: 24
       start_period: 10s
+    networks: [backend]
+
+  api:
+    image: healthriskai-ml:1                           # the same image as mlflow (Labs 7 and up)
+    build: ./infra/ml
+    profiles: ["serve"]                                # Lab 10: the HealthRiskAI prediction API
+    hostname: api
+    working_dir: /opt/healthriskai
+    command: ["uvicorn", "--app-dir", "labs/lab10", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000          # loads the @champion models from the registry
+      HEALTHRISKAI_API_KEY: lab10-local-key            # local lab key: the API only listens on your computer
+      OMP_NUM_THREADS: "1"                             # one thread per prediction: 4 workers share the cores evenly
+      MLFLOW_DISABLE_TELEMETRY: "true"
+      DO_NOT_TRACK: "true"
+      GIT_PYTHON_REFRESH: quiet
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./:/opt/healthriskai
+    ports:
+      - "127.0.0.1:8000:8000"   # prediction API (docs at /docs)
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+      start_period: 15s
     networks: [backend]
 
   mongodb:

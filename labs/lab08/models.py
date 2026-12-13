@@ -23,6 +23,25 @@ AUC_TARGET = 0.70
 INPUT_COLUMNS = ["payer_group"] + contract.FEATURES   # what a caller passes to a registered model
 
 
+def score(model, df):
+    """Predict with a registered model, giving it each column in the type its signature asks for.
+
+    Models logged before Lab 8 read every feature as a decimal number expect whole numbers for the visit counts, and
+    MLflow refuses a decimal column for them. Matching the signature lets every model version be scored the same way.
+    """
+    schema = model.metadata.get_input_schema()
+    x = df[INPUT_COLUMNS].copy()
+    for spec in (schema.inputs if schema is not None else []):
+        if spec.name not in x:
+            continue
+        kind = getattr(spec.type, "name", str(spec.type))
+        if kind in ("long", "integer") and not x[spec.name].isna().any():
+            x[spec.name] = x[spec.name].round().astype("int64")
+        elif kind in ("double", "float"):
+            x[spec.name] = x[spec.name].astype("float64")
+    return np.asarray(model.predict(x))
+
+
 # ---------- Reading the feature table ----------
 def load_features(source="file"):
     """The Lab 7 feature table: from the local copy (Option 1) or the MongoDB views as model_trainer (Option 2)."""

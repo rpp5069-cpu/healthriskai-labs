@@ -41,10 +41,10 @@ WAPE_GAP, RECALL_GAP, LARGE = 0.05, 0.10, 1000
 forecaster = mlflow.pyfunc.load_model(f"models:/{models.FORECASTER}@{models.ALIAS}")
 classifier = mlflow.pyfunc.load_model(f"models:/{models.CLASSIFIER}@{models.ALIAS}")
 _, test = models.split(models.load_features(args.source))
-test["forecast"] = forecaster.predict(test[models.INPUT_COLUMNS]).to_numpy()
+test["forecast"] = models.score(forecaster, test)
 test["size"] = np.where(test["visits_avg_3"] >= LARGE, f"large ({LARGE:,}+ a month)", f"small (under {LARGE:,})")
 test_c = models.labeled(test)
-test_c["probability"] = classifier.predict(test_c[models.INPUT_COLUMNS]).to_numpy()
+test_c["probability"] = models.score(classifier, test_c)
 test_c["flagged"] = (test_c["probability"] >= 0.5).astype(int)
 
 reg_def = DataDefinition(numerical_columns=[contract.TARGET_FORECAST, "forecast"], categorical_columns=["payer_group"],

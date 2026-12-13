@@ -215,3 +215,33 @@ on the `mongodb` profile and run `docker compose up -d`.
 **`Bind for 127.0.0.1:5050 failed: port is already allocated`** (or `27017`)
 Another program is using the MLflow (or MongoDB) port, for example a MongoDB you installed yourself. Stop that
 program, or remove leftovers with `docker ps` and `docker rm -f NAME`, and run `docker compose up -d` again.
+
+## Labs 9 and 10: the pipeline and the prediction API
+
+**`No module named 'fastapi'` or `locust: executable file not found`**
+The Python tools image was built before Lab 9 added these packages. Rebuild it: `docker compose up -d --build` (with
+the same profiles you are using).
+
+**The pipeline says `has no @champion or @baseline version`, or the API won't start**
+Both need the Lab 8 models in the registry. Run `docker compose exec mlflow python labs/lab08/train_models.py`, and
+check that both acceptance checks say PASS.
+
+**`no such service: api`**
+The API is in the Compose profile `serve`. Set `$env:COMPOSE_PROFILES = "ml,serve"` (macOS / Linux:
+`export COMPOSE_PROFILES=ml,serve`) and run `docker compose up -d` again.
+
+**`api` stays `(health: starting)` or turns `(unhealthy)`**
+The API loads the models from MLflow when it starts. Wait a minute, then look at `docker compose logs api`. If it
+can't reach MLflow, check that `mlflow` is `(healthy)` and run `docker compose restart api`.
+
+**The API answers `401` with `missing or wrong X-API-Key header`**
+Every call except `/health` needs the lab key. In the API docs, click **Authorize** and type `lab10-local-key`.
+
+**The load test fails the p95 latency check**
+Check that only `mlflow` and `api` are running (`docker compose ps`): start Lab 10 with `docker compose up -d --build api`
+so Kafka and Spark stay stopped. Then close other programs (browsers with many tabs, video calls) and run the load test
+again. Docker Desktop also needs enough memory: **Settings** > **Resources**, at least 8 GB.
+
+**`Bind for 127.0.0.1:8000 failed: port is already allocated`**
+Another program is using port 8000, often another development server. Stop it, or remove leftovers with `docker ps`
+and `docker rm -f NAME`, and run `docker compose up -d` again.
