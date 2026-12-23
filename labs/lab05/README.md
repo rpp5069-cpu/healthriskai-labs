@@ -5,6 +5,9 @@ Hadoop HDFS to the course infrastructure, create the data-lake zones, load the I
 and run a Spark profiling job that surfaces the data problems your Sprint 1 plan must handle. Then you use those
 findings to write your own Sprint 1 plan.
 
+**Where this lab fits:** Lab 5 is the last lab of Sprint 0 (Modules 1 to 5), so you're still working in Sprint 0
+here. The plan you write in Part E is for the next sprint, Sprint 1 (Modules 6 to 8), which you carry out in Lab 6.
+
 **Time:** about 90 minutes, including a one-time download of about 1 GB.
 **Before you start:** finish Lab 4. Kafka and Spark should start without errors, and the IQVIA file from Canvas
 should be in your `data\iqvia` folder. From this lab on, Docker runs five services; 16 GB of RAM is recommended.
@@ -185,7 +188,8 @@ you plan.
 
 ## Part E. Write your Sprint 1 plan
 
-The discovery phase exists so the sprint plan rests on facts, not guesses. Copy
+You're still in Sprint 0 here: this plan is for Sprint 1, the next sprint. The discovery phase exists so the
+sprint plan rests on facts, not guesses. Copy
 `labs\lab05\sprint1_plan_template.md` (open it in any text editor or in Word) and fill it in:
 
 1. **Sprint goal:** one sentence about what Sprint 1 delivers.

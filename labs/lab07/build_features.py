@@ -1,4 +1,4 @@
-"""Lab 7, Part D: build the governed Sprint 2 feature table (Option 1: the HDFS Parquet feature store).
+"""Lab 7, Part D: build the governed Sprint 1 feature table (Option 1: the HDFS Parquet feature store).
 
 Run from the repository folder:
     docker compose exec spark-master bash bin/submit.sh labs/lab07/build_features.py
@@ -106,7 +106,7 @@ print("\n=== Example: ELIQUIS, MEDICARE, the last three test months ===")
                contract.TARGET_FORECAST, contract.TARGET_GROWTH, "split").show(truncate=False))
 
 total = sum(counts.values())
-print("================= Lab 7: Sprint 2 feature contract =================")
+print("================= Lab 7: Sprint 1 feature contract =================")
 print(f"  Source: curated/nmta_visits                {rows_in:>9,} rows   ({visits_in:,} visits)")
 print(f"  Series (product x payer group)             {n_series:>9}   x {n_months} months")
 print(f"  Feature rows -> curated/ml_features        {total:>9,}")

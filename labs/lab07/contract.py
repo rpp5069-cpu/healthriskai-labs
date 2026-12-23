@@ -1,4 +1,4 @@
-"""The Sprint 2 feature contract: one place for the names, paths, and rules that Labs 7 and 8 share.
+"""The Sprint 1 feature contract: one place for the names, paths, and rules that Labs 7 and 8 share.
 
 The Spark jobs (Lab 7) and the Python model scripts (Lab 8) both import this file, so the feature table, the temporal
 split, and the targets are defined exactly once. Nothing here needs editing for the lab.

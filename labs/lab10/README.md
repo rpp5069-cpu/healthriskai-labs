@@ -1,4 +1,4 @@
-# Lab 10: Execute Sprint 3 (continued): serve the models and test them under load
+# Lab 10: Execute Sprint 2 (continued): serve the models and test them under load
 
 In Lab 9 the pipeline chose a `@champion` version of each model. In this lab you put those models behind a **prediction
 API** that a planning dashboard could call, and you test it the way a team would before go-live:
@@ -295,4 +295,4 @@ A **PowerPoint presentation or a 10 to 15 minute video** that demonstrates your 
 | `docker compose exec mlflow python labs/lab10/load_report.py` | Check the load test against the targets |
 | `docker compose logs api` | The API's own log, if something goes wrong |
 
-This is the last lab of Sprint 3.
+Sprint 2 continues in Lab 11.

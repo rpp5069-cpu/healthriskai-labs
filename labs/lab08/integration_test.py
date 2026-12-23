@@ -4,7 +4,7 @@ Run from the repository folder after train_models.py:
     docker compose exec mlflow python labs/lab08/integration_test.py        # add --source mongo for Option 2
 
 Test 2 loads both models from the MLflow Model Registry by their "baseline" alias (the way a serving app will in
-Sprint 3) and scores every test row. Test 3 traces the lineage from the raw IQVIA data to the registered models.
+Sprint 2) and scores every test row. Test 3 traces the lineage from the raw IQVIA data to the registered models.
 """
 import argparse
 import json

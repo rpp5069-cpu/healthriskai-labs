@@ -1,6 +1,6 @@
-# Lab 7: Plan Sprint 2: governed feature storage and the feature contract
+# Lab 7: Plan the rest of Sprint 1: governed feature storage and the feature contract
 
-In this lab you put Module 7's Sprint 2 planning into practice. You inspect the curated IQVIA tables from Lab 6,
+In this lab you put Module 7's planning into practice: the plan for the rest of Sprint 1. You inspect the curated IQVIA tables from Lab 6,
 choose your team's storage option, and build the **feature contract** that Lab 8's two models will use: one row per
 product, payer group, and month, with the features, two targets, a small-cell flag, and a temporal train/test split.
 
@@ -44,7 +44,7 @@ ls labs\lab07 -Name                              # macOS / Linux: ls labs/lab07
 ```
 
 You should see `build_features.py`, `contract.py`, `inspect_curated.py`, `load_mongo.py`, `README.md`, and
-`sprint2_plan_template.md`.
+`sprint1_model_plan_template.md`.
 
 > **Run every command in this lab from this folder** (the one with `compose.yaml`).
 
@@ -143,7 +143,7 @@ This takes about a minute. It writes the feature table to HDFS (`curated/ml_feat
 a copy to `data\ml` on your computer for Lab 8. You should see three example rows for ELIQUIS (MEDICARE), then:
 
 ```text
-================= Lab 7: Sprint 2 feature contract =================
+================= Lab 7: Sprint 1 feature contract =================
   Source: curated/nmta_visits                  632,690 rows   (2,892,144 visits)
   Series (product x payer group)                   182   x 72 months
   Feature rows -> curated/ml_features           10,738
@@ -235,9 +235,9 @@ only listens on your own computer.)
 
 ---
 
-## Part F. Write your Sprint 2 plan
+## Part F. Write your feature and model plan
 
-Copy `labs\lab07\sprint2_plan_template.md` into a Word or Google document and fill it in, using the numbers from your
+Copy `labs\lab07\sprint1_model_plan_template.md` into a Word or Google document and fill it in, using the numbers from your
 feature contract summary. It asks for your sprint goal, your storage option and why you chose it, the feature contract,
 three acceptance criteria, the seven Module 7 tasks with story points, and the risks. Lab 8 executes this plan.
 
@@ -258,7 +258,7 @@ in `data\lineage` stay on your computer, and Lab 8 uses them.
 
 1. **A screenshot of the feature contract summary** from **Part D2**, with every check passing. Option 2 teams also
    include the MongoDB governance summary from **Part E1**.
-2. **Your Sprint 2 plan** (one to two pages), with your storage option and three measurable acceptance criteria.
+2. **Your feature and model plan** (one to two pages), with your storage option and three measurable acceptance criteria.
 
 ---
 

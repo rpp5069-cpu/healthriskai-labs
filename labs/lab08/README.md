@@ -1,6 +1,6 @@
-# Lab 8: Execute Sprint 2: train, track, register, and audit the baseline models
+# Lab 8: Execute Sprint 1 (continued): train, track, register, and audit the baseline models
 
-In this lab you carry out the Sprint 2 plan you wrote in Lab 7. Using the feature contract from Lab 7, you train two
+In this lab you carry out the feature and model plan you wrote in Lab 7. Using the feature contract from Lab 7, you train two
 baseline XGBoost models, track every run in MLflow, register the models in the MLflow Model Registry, check that they
 are equally accurate across payer groups with Evidently, and test the whole chain from the feature store to the
 registry:
@@ -16,7 +16,7 @@ the forecasts miss by 8 visits for every 100 that happen.
 
 **Time:** about 2 hours, including about 10 minutes to rebuild the data and, if you skipped Option 2 in Lab 7, a
 one-time download of about 1 GB.
-**Before you start:** finish Lab 7 and have your Sprint 2 plan at hand. The IQVIA file from Canvas should be in your
+**Before you start:** finish Lab 7 and have your feature and model plan at hand. The IQVIA file from Canvas should be in your
 `data\iqvia` folder.
 
 > **Aggregate data.** As in Labs 5 to 7, this lab uses aggregate IQVIA visit counts with no patient identifiers. The
@@ -127,7 +127,7 @@ This takes under a minute. MLflow prints a link for each run (`http://localhost:
 container, so use <http://localhost:5050> in your browser instead. At the end you should see:
 
 ```text
-================== Lab 8: Sprint 2 evaluation summary ==================
+================== Lab 8: Sprint 1 evaluation summary ==================
 Features: file   train 9,646 rows   test 1,092 rows (2025-08 to 2026-01)
 Track A  Demand forecaster (next month's visits)        WAPE     MAE    RMSE
   XGBoost forecaster                                    8.4%    12.8    42.0
@@ -147,7 +147,7 @@ Registered HealthRiskAI-GrowthClassifier version 1 (@baseline is version 1)
 Your numbers may differ slightly in the last digit. **Take a screenshot of this summary.**
 
 Read it the way you will present it. The forecaster beats the naive forecast clearly, but only just beats the 3-month
-average (8.4% against 8.6%): a stronger target for Sprint 3. The classifier passes the AUC bar, and catches two of
+average (8.4% against 8.6%): a stronger target for Sprint 2. The classifier passes the AUC bar, and catches two of
 every three real high-growth series (recall 0.67), at the cost of many false alarms (precision 0.38).
 
 **D2. Try one change and compare the runs.** Run the training again with one setting changed, and give the run a
@@ -266,7 +266,7 @@ Result: ALL CHECKS PASS
 ============================================================================
 ```
 
-**Take a screenshot of this summary.** Test 2 loads the models the way the serving app will in Sprint 3: by name and
+**Take a screenshot of this summary.** Test 2 loads the models the way the serving app will in Sprint 2: by name and
 alias, not by a file path.
 
 ---
@@ -288,7 +288,7 @@ docker compose down
 ```
 
 The data in HDFS (and MongoDB) is removed. Your MLflow runs and registered models are kept in a Docker volume, so
-they are still there the next time you start the `ml` profile; Sprint 3 serves the models from the registry. (To
+they are still there the next time you start the `ml` profile; Sprint 2 serves the models from the registry. (To
 delete them as well, run `docker compose down -v`, which also deletes Spark's download cache.)
 
 ---

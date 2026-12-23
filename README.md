@@ -18,10 +18,10 @@ laptop with Docker.
 | Lab 4 | Run a Sprint 0 ETL pipeline on IQVIA-based patient visits: extract, transform, mask PHI, and load with Spark | `labs/lab04` |
 | Lab 5 | Set up the HDFS data lake, profile the raw IQVIA data, and write a Sprint 1 plan | `labs/lab05` |
 | Lab 6 | Execute Sprint 1: clean, check compliance, enrich, stream, and test the pipeline end to end | `labs/lab06` |
-| Lab 7 | Plan Sprint 2: inspect the curated data, build the governed feature contract, and (optionally) a MongoDB feature store | `labs/lab07` |
-| Lab 8 | Execute Sprint 2: train, track, and register baseline models in MLflow; check fairness; test end to end | `labs/lab08` |
-| Lab 9 | Execute Sprint 3: an automated retraining pipeline with drift detection and champion/challenger promotion | `labs/lab09` |
-| Lab 10 | Execute Sprint 3 (continued): serve the models with a FastAPI prediction API, load test it, and roll back | `labs/lab10` |
+| Lab 7 | Plan the rest of Sprint 1: inspect the curated data, build the governed feature contract, and (optionally) a MongoDB feature store | `labs/lab07` |
+| Lab 8 | Execute Sprint 1 (continued): train, track, and register baseline models in MLflow; check fairness; test end to end | `labs/lab08` |
+| Lab 9 | Execute Sprint 2: an automated retraining pipeline with drift detection and champion/challenger promotion | `labs/lab09` |
+| Lab 10 | Execute Sprint 2 (continued): serve the models with a FastAPI prediction API, load test it, and roll back | `labs/lab10` |
 
 Open each lab from the link your instructor posts in Canvas when the lab opens. Work through the labs in order.
 Each lab's README has step-by-step instructions, the exact commands to type, and what you should see after each
@@ -74,7 +74,7 @@ healthriskai-labs/
 │   ├── lab04/          Lab 4: Sprint 0 ETL pipeline
 │   ├── lab05/          Lab 5: HDFS data lake, discovery profile, Sprint 1 plan template
 │   ├── lab06/          Lab 6: Sprint 1 jobs (Days 1 to 5)
-│   ├── lab07/          Lab 7: feature contract, MongoDB feature store, Sprint 2 plan template
+│   ├── lab07/          Lab 7: feature contract, MongoDB feature store, feature and model plan template
 │   ├── lab08/          Lab 8: model training, fairness check, integration tests
 │   ├── lab09/          Lab 9: retraining pipeline with drift detection, reliability tests
 │   └── lab10/          Lab 10: prediction API, API tests, load test

@@ -1,4 +1,4 @@
-"""Lab 8, Part D: train, track, and register the two Sprint 2 baseline models.
+"""Lab 8, Part D: train, track, and register the two Sprint 1 baseline models.
 
 Run from the repository folder (the ml profile must be on):
     docker compose exec mlflow python labs/lab08/train_models.py
@@ -154,7 +154,7 @@ def alias_version(name):
 
 
 fa, ca = alias_version(models.FORECASTER), alias_version(models.CLASSIFIER)
-print("\n================== Lab 8: Sprint 2 evaluation summary ==================")
+print("\n================== Lab 8: Sprint 1 evaluation summary ==================")
 print(f"Features: {args.source}   train {len(train):,} rows   test {len(test):,} rows "
       f"({tags['test_target_months']})")
 print("Track A  Demand forecaster (next month's visits)        WAPE     MAE    RMSE")

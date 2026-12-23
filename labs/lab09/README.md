@@ -1,4 +1,4 @@
-# Lab 9: Execute Sprint 3: an automated retraining pipeline with drift detection
+# Lab 9: Execute Sprint 2: an automated retraining pipeline with drift detection
 
 In this lab you turn the one-off training from Lab 8 into an **MLOps pipeline** that runs every time a new month of
 IQVIA data arrives. For each new month (a *batch*), the pipeline checks the data, looks for drift, compares the current

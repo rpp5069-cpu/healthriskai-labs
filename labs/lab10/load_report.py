@@ -1,4 +1,4 @@
-"""Lab 10, Part E: summarize the Locust load test against the Sprint 3 serving targets.
+"""Lab 10, Part E: summarize the Locust load test against the Sprint 2 serving targets.
 
 Run from the repository folder after the load test:
     docker compose exec mlflow python labs/lab10/load_report.py

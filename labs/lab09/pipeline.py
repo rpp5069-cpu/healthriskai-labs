@@ -1,4 +1,4 @@
-"""Lab 9: the Sprint 3 retraining pipeline, run once for each new month of IQVIA data.
+"""Lab 9: the Sprint 2 retraining pipeline, run once for each new month of IQVIA data.
 
 Run from the repository folder (the ml profile must be on):
     docker compose exec mlflow python labs/lab09/pipeline.py --batch 2025-09

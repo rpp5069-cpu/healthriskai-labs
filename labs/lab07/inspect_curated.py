@@ -4,7 +4,7 @@ Run from the repository folder after rebuilding the curated zone:
     docker compose exec spark-master bash bin/submit.sh labs/lab07/inspect_curated.py
 
 Prints the schema, row count, visit total, and month range of each curated table, and the visits by payer group: the
-facts your Sprint 2 plan and feature contract build on.
+facts your feature and model plan and feature contract build on.
 """
 import os
 import sys
