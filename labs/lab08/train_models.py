@@ -58,7 +58,7 @@ feature_path = contract.ML_FEATURES if args.source == "file" else "mongodb://hea
 tags = {"feature_source": args.source, "feature_path": feature_path,
         "train_target_months": f"{train.target_month.min():%Y-%m} to {train.target_month.max():%Y-%m}",
         "test_target_months": f"{test.target_month.min():%Y-%m} to {test.target_month.max():%Y-%m}",
-        "data": "aggregate IQVIA NMTA visit counts; no patient identifiers", "sprint": "2"}
+        "data": "aggregate IQVIA NMTA visit counts; no patient identifiers", "sprint": "1"}
 client = MlflowClient()
 mlflow.set_experiment(models.EXPERIMENT)
 code = [os.path.join(models.HERE, "models.py"), os.path.join(models.HERE, "..", "lab07", "contract.py")]

@@ -101,7 +101,7 @@ c.to_csv(os.path.join(REPORTS, "fairness_classifier.csv"), index=False)
 
 mlflow.set_experiment(models.EXPERIMENT)
 with mlflow.start_run(run_name="fairness-audit"):
-    mlflow.set_tags({"track": "fairness audit", "feature_source": args.source, "sprint": "2"})
+    mlflow.set_tags({"track": "fairness audit", "feature_source": args.source, "sprint": "1"})
     for _, r in f.iterrows():
         mlflow.log_metric(f"wape_{r.group.split(' ')[0].lower()}", r.wape)
     for _, r in c.iloc[1:].iterrows():

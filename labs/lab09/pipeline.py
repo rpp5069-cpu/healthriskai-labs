@@ -230,7 +230,7 @@ def run(batch_month, shift=False, dry_run=False, df=None, quiet=False):
     tags = {"pipeline": "lab09", "batch_month": f"{batch_month:%Y-%m}", "simulated_shift": str(shift),
             "train_target_months": f"{history.target_month.min():%Y-%m} to {history.target_month.max():%Y-%m}",
             "drift": ", ".join(drifted) or "none", "data": "aggregate IQVIA NMTA visit counts; no patient identifiers",
-            "feature_path": contract.ML_FEATURES, "sprint": "3"}
+            "feature_path": contract.ML_FEATURES, "sprint": "2"}
     versions = {}
     # MLflow prints a line for every run and registered version: keep the screen readable
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), mlflow.start_run(run_name=f"pipeline-{label}" + ("-dry-run" if dry_run else "")) as parent:
