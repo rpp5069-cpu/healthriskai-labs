@@ -1,6 +1,6 @@
-# HealthRiskAI Labs (CSC 894)
+# HealthRiskAI Labs
 
-Lab files for the CSC 894 capstone. Over the semester you build **HealthRiskAI**, a pipeline that turns healthcare
+Lab files for a graduate healthcare AI capstone. Over the semester you build **HealthRiskAI**, a pipeline that turns healthcare
 treatment data into forecasts of patient visits. It uses only free, open-source tools that run together on your own
 laptop with Docker.
 
