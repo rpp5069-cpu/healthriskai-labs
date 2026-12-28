@@ -110,7 +110,7 @@ Delete large files you no longer need or empty the trash. Docker images for the 
 
 **`no configuration file provided: not found` when running `docker compose` in Lab 3 or 4**
 From Lab 3 on, run every command from the repository folder (the one that contains `compose.yaml`), not from
-`labs\lab03`. Run `cd $HOME\Documents\csc894\healthriskai-labs` and try again.
+`labs\lab03`. Run `cd $HOME\Documents\healthriskai\healthriskai-labs` and try again.
 
 **`docker compose ps` shows kafka or spark-master as `(health: starting)` or `(unhealthy)`**
 Give it a minute and run `docker compose ps` again. If it stays unhealthy, look at the log with

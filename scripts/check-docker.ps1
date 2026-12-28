@@ -1,4 +1,4 @@
-# CSC 894 Lab 2: Docker environment check for Windows.
+# HealthRiskAI Lab 2: Docker environment check for Windows.
 # Usage (from the repository folder, in PowerShell):
 #   powershell -ExecutionPolicy Bypass -File scripts\check-docker.ps1 | Tee-Object lab02-check.txt
 # Nothing here changes your system; it only reads settings and runs the hello-world test image.
@@ -9,7 +9,7 @@ function Warn($msg, $fix) { Write-Output "WARN  $msg"; Write-Output "      -> $f
 function Fail($msg, $fix) { Write-Output "FAIL  $msg"; Write-Output "      -> $fix"; $script:fails++ }
 function Line { Write-Output "----------------------------------------------------------------" }
 
-Write-Output "CSC 894 Lab 2 environment check"
+Write-Output "HealthRiskAI Lab 2 environment check"
 Write-Output ("Date: {0}   System: Windows {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), [Environment]::OSVersion.Version)
 Line
 

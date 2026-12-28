@@ -46,7 +46,7 @@ Optional reading: FastAPI's guide to request bodies and Pydantic models
 **B1. Update your copy of the repository** the same way as in Lab 3, Part B, then check the files:
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs      # macOS / Linux: cd ~/Documents/csc894/healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs      # macOS / Linux: cd ~/Documents/healthriskai/healthriskai-labs
 ls labs\lab10 -Name                              # macOS / Linux: ls labs/lab10
 ```
 

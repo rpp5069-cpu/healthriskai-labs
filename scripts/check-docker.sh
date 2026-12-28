@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CSC 894 Lab 2: Docker environment check for macOS and Linux.
+# HealthRiskAI Lab 2: Docker environment check for macOS and Linux.
 # Usage (from the repository folder):
 #   bash scripts/check-docker.sh | tee lab02-check.txt
 # Nothing here changes your system; it only reads settings and runs the hello-world test image.
@@ -10,7 +10,7 @@ pass() { printf 'PASS  %s\n' "$1"; passes=$((passes + 1)); }
 warn() { printf 'WARN  %s\n      -> %s\n' "$1" "$2"; warns=$((warns + 1)); }
 fail() { printf 'FAIL  %s\n      -> %s\n' "$1" "$2"; fails=$((fails + 1)); }
 
-echo "CSC 894 Lab 2 environment check"
+echo "HealthRiskAI Lab 2 environment check"
 echo "Date: $(date '+%Y-%m-%d %H:%M')   System: $(uname -sm)"
 echo "----------------------------------------------------------------"
 

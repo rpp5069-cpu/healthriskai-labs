@@ -39,7 +39,7 @@ limit who can read what. Option 2 builds them in MongoDB.
 again; if you download it, copy the IQVIA file back into `data\iqvia`), then check the files:
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs      # macOS / Linux: cd ~/Documents/csc894/healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs      # macOS / Linux: cd ~/Documents/healthriskai/healthriskai-labs
 ls labs\lab07 -Name                              # macOS / Linux: ls labs/lab07
 ```
 
