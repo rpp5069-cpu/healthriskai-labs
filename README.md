@@ -1,6 +1,6 @@
-# HealthRiskAI Labs (CSC 894)
+# HealthRiskAI Labs
 
-Lab files for the CSC 894 capstone. Over the semester you build **HealthRiskAI**, a pipeline that turns healthcare
+Lab files for a graduate healthcare AI capstone. Over the semester you build **HealthRiskAI**, a pipeline that turns healthcare
 treatment data into forecasts of patient visits. It uses only free, open-source tools that run together on your own
 laptop with Docker.
 
@@ -42,7 +42,7 @@ step.
 You need these files on your computer from Lab 2 on. Pick one way:
 
 - **Download ZIP (no Git needed):** on this page, click the green **Code** button, then **Download ZIP**. Unzip it
-  into `Documents\csc894` and rename the `healthriskai-labs-main` folder to `healthriskai-labs`.
+  into `Documents\healthriskai` and rename the `healthriskai-labs-main` folder to `healthriskai-labs`.
   Lab 2, Part D walks you through it.
 - **Git clone (recommended):** install Git from <https://git-scm.com/downloads>, then in a terminal run:
 

@@ -36,19 +36,19 @@ The repository has new files for this lab, so update your copy first.
 - **If you used Git (Option 2 in Lab 2):** open PowerShell (Terminal on macOS), then run:
 
   ```powershell
-  cd $HOME\Documents\csc894\healthriskai-labs      # macOS / Linux: cd ~/Documents/csc894/healthriskai-labs
+  cd $HOME\Documents\healthriskai\healthriskai-labs      # macOS / Linux: cd ~/Documents/healthriskai/healthriskai-labs
   git pull
   ```
 
 - **If you downloaded the ZIP:** download it again and replace your old copy:
-  1. Delete (or rename) your old `healthriskai-labs` folder in `Documents\csc894`.
-  2. Download the ZIP from the repository page (**Code** > **Download ZIP**), extract it into `Documents\csc894`,
+  1. Delete (or rename) your old `healthriskai-labs` folder in `Documents\healthriskai`.
+  2. Download the ZIP from the repository page (**Code** > **Download ZIP**), extract it into `Documents\healthriskai`,
      and rename `healthriskai-labs-main` to `healthriskai-labs`, as in Lab 2, Part D.
 
 Move into the repository folder and check the files:
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs      # macOS / Linux: cd ~/Documents/csc894/healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs      # macOS / Linux: cd ~/Documents/healthriskai/healthriskai-labs
 ls -Name                                         # macOS / Linux: ls
 ```
 
@@ -225,7 +225,7 @@ setting off for streaming jobs.
 and publish the sample file to Kafka:
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs
 docker compose exec kafka sh -c "/opt/kafka/bin/kafka-console-producer.sh --bootstrap-server kafka:9092 --topic iqvia_nmta < /opt/healthriskai/data/raw/iqvia_sample20.jsonl"
 ```
 

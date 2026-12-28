@@ -41,7 +41,7 @@ should be in your `data\iqvia` folder.
 again), then move into the repository folder and check the files:
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs      # macOS / Linux: cd ~/Documents/csc894/healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs      # macOS / Linux: cd ~/Documents/healthriskai/healthriskai-labs
 ls labs -Name                                    # macOS / Linux: ls labs
 ls data\iqvia -Name                              # macOS / Linux: ls data/iqvia
 ```

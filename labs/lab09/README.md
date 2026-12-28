@@ -49,7 +49,7 @@ section on aliases such as `@champion`, and the Evidently Data Drift preset
 **B1. Update your copy of the repository** the same way as in Lab 3, Part B, then check the files:
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs      # macOS / Linux: cd ~/Documents/csc894/healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs      # macOS / Linux: cd ~/Documents/healthriskai/healthriskai-labs
 ls labs\lab09 -Name                              # macOS / Linux: ls labs/lab09
 ```
 

@@ -139,22 +139,22 @@ explanation of what just happened.
 ## Part D. Get the course files
 
 You need this repository on your computer for the rest of the lab. These steps put it in a folder named
-`csc894` in your Documents folder.
+`healthriskai` in your Documents folder.
 
 > **OneDrive users (Windows):** if your Documents folder is synced by OneDrive (its path contains `OneDrive`), use
-> `$HOME\csc894` instead of `$HOME\Documents\csc894` in every command below. OneDrive can lock files that Docker
+> `$HOME\healthriskai` instead of `$HOME\Documents\healthriskai` in every command below. OneDrive can lock files that Docker
 > is reading.
 
 **D1. Make the course folder.**
 
 ```powershell
 # Windows
-mkdir $HOME\Documents\csc894
+mkdir $HOME\Documents\healthriskai
 ```
 
 ```bash
 # macOS / Linux
-mkdir -p ~/Documents/csc894
+mkdir -p ~/Documents/healthriskai
 ```
 
 **D2. Download the files.** Choose one option:
@@ -162,37 +162,37 @@ mkdir -p ~/Documents/csc894
 - **Option 1, Download ZIP (no Git needed):**
   1. Open <https://github.com/rpp5069-cpu/healthriskai-labs>, click the green **Code** button, then **Download
      ZIP**. It saves `healthriskai-labs-main.zip` to your Downloads folder.
-  2. Unzip it into the `csc894` folder. On Windows, right-click the ZIP, choose **Extract All…**, set the
-     destination to `C:\Users\<your name>\Documents\csc894`, and click **Extract**. On macOS, double-click the ZIP
-     and move the resulting folder into `Documents/csc894`.
+  2. Unzip it into the `healthriskai` folder. On Windows, right-click the ZIP, choose **Extract All…**, set the
+     destination to `C:\Users\<your name>\Documents\healthriskai`, and click **Extract**. On macOS, double-click the ZIP
+     and move the resulting folder into `Documents/healthriskai`.
   3. GitHub adds `-main` to the folder name. Rename it to `healthriskai-labs`:
 
      ```powershell
      # Windows
-     cd $HOME\Documents\csc894
+     cd $HOME\Documents\healthriskai
      Rename-Item healthriskai-labs-main healthriskai-labs
      ```
 
      ```bash
      # macOS / Linux
-     cd ~/Documents/csc894
+     cd ~/Documents/healthriskai
      mv healthriskai-labs-main healthriskai-labs
      ```
 
 - **Option 2, Git (recommended for later labs):** install Git from <https://git-scm.com/downloads>, then run:
 
   ```bash
-  cd ~/Documents/csc894
+  cd ~/Documents/healthriskai
   git clone https://github.com/rpp5069-cpu/healthriskai-labs.git
   ```
 
-  (On Windows PowerShell, `~` works too, or use `cd $HOME\Documents\csc894`.) Git names the folder
+  (On Windows PowerShell, `~` works too, or use `cd $HOME\Documents\healthriskai`.) Git names the folder
   `healthriskai-labs` for you, so there's nothing to rename.
 
 **D3. Check the files.** Move into the repository folder and list what's there:
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs     # macOS / Linux: cd ~/Documents/csc894/healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs     # macOS / Linux: cd ~/Documents/healthriskai/healthriskai-labs
 ls -Name                                        # macOS / Linux: ls
 ```
 
@@ -348,7 +348,7 @@ The check runs from the **repository folder**, `healthriskai-labs`, the one that
 **Windows (PowerShell):**
 
 ```powershell
-cd $HOME\Documents\csc894\healthriskai-labs
+cd $HOME\Documents\healthriskai\healthriskai-labs
 ls -Name
 ```
 
@@ -361,7 +361,7 @@ powershell -ExecutionPolicy Bypass -File scripts\check-docker.ps1 | Tee-Object l
 **macOS / Linux:**
 
 ```bash
-cd ~/Documents/csc894/healthriskai-labs
+cd ~/Documents/healthriskai/healthriskai-labs
 ls
 bash scripts/check-docker.sh | tee lab02-check.txt
 ```
