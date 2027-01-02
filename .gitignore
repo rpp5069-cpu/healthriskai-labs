@@ -24,6 +24,7 @@ data/ml/
 data/reports/
 data/alerts/
 data/serving/
+data/monitoring/
 
 # Python cache
 __pycache__/
