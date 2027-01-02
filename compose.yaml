@@ -4,6 +4,8 @@
 # From Lab 7, the "ml" profile adds MLflow (and the Python tools for the model scripts), and the optional "mongodb"
 # profile adds MongoDB, for example:  $env:COMPOSE_PROFILES = "hdfs,ml"   or   "hdfs,ml,mongodb"
 # Lab 10's "serve" profile adds the prediction API:  $env:COMPOSE_PROFILES = "ml,serve"
+# Lab 11's "monitor" profile adds Elasticsearch, Kibana, Filebeat, Airflow, and Mailpit:
+#   $env:COMPOSE_PROFILES = "ml,serve,monitor"
 #
 # Run every command from this folder (the repository folder):
 #   docker compose up -d        start everything in the background
@@ -17,6 +19,9 @@
 #   HDFS data lake:          http://localhost:9870
 #   MLflow (Labs 7 and up):  http://localhost:5050
 #   Prediction API (Lab 10): http://localhost:8000/docs
+#   Kibana (Lab 11):         http://localhost:5601
+#   Airflow (Lab 11):        http://localhost:8090
+#   Mailpit inbox (Lab 11):  http://localhost:8025
 #
 # Only this repository folder is shared with the containers, mounted at /opt/healthriskai.
 # The licensed IQVIA file goes in data/iqvia/ and is never committed; never put real patient records here.
@@ -211,9 +216,186 @@ services:
       start_period: 10s
     networks: [backend]
 
+  # ---------- Lab 11: monitoring and alerting (the "monitor" profile) ----------
+  # Elasticsearch stores the logs, Filebeat ships them, Kibana shows them, Airflow runs the monitor every 5 minutes,
+  # and Mailpit catches the alert emails. Security is on: every service signs in with its own user (infra/elastic).
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.8
+    profiles: ["monitor"]
+    hostname: elasticsearch
+    environment:
+      discovery.type: single-node
+      ELASTIC_PASSWORD: healthriskai-lab               # local lab password: Elasticsearch only listens on your computer
+      xpack.security.enabled: "true"                   # every request needs a user and password
+      xpack.security.http.ssl.enabled: "false"         # TLS is added in Lesson 12; traffic stays on your computer
+      xpack.security.transport.ssl.enabled: "false"
+      xpack.ml.enabled: "false"                        # machine-learning features are not used and need more memory
+      ES_JAVA_OPTS: -Xms1g -Xmx1g                      # 1 GB of memory for Elasticsearch
+      node.store.allow_mmap: "false"                   # works on Docker Desktop without changing vm.max_map_count
+      cluster.routing.allocation.disk.threshold_enabled: "false"   # keep working when the laptop disk is nearly full
+      ingest.geoip.downloader.enabled: "false"         # no downloads at start-up
+    volumes:
+      - es-data:/usr/share/elasticsearch/data          # logs are kept after docker compose down
+    ports:
+      - "127.0.0.1:9200:9200"   # Elasticsearch API (user elastic or analyst)
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -f -u elastic:healthriskai-lab 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    networks: [backend]
+
+  elastic-setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.8
+    profiles: ["monitor"]
+    command: ["bash", "/opt/healthriskai/infra/elastic/setup.sh"]   # users, roles, index template; then exits
+    environment: &elastic-users
+      ELASTIC_PASSWORD: healthriskai-lab
+      KIBANA_PASSWORD: kibana-lab
+      WRITER_PASSWORD: writer-lab
+      MONITOR_PASSWORD: monitor-lab
+      ANALYST_PASSWORD: analyst-lab
+    volumes:
+      - ./:/opt/healthriskai:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: "no"
+    networks: [backend]
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.4.8
+    profiles: ["monitor"]
+    hostname: kibana
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: kibana_system            # Kibana's own user; you sign in as analyst
+      ELASTICSEARCH_PASSWORD: kibana-lab
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: healthriskai-lab11-local-key-0123456789
+      TELEMETRY_OPTIN: "false"
+      TELEMETRY_ALLOWCHANGINGOPTINSTATUS: "false"
+      NEWSFEED_ENABLED: "false"
+    ports:
+      - "127.0.0.1:5601:5601"   # Kibana (sign in as analyst)
+    depends_on:
+      elastic-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:healthriskai-lab http://localhost:5601/api/status | grep -q '\"level\":\"available\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 36
+      start_period: 60s
+    networks: [backend]
+
+  kibana-setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.8
+    profiles: ["monitor"]
+    command: ["bash", "/opt/healthriskai/infra/elastic/kibana-setup.sh"]   # the healthriskai-* data view; then exits
+    environment: *elastic-users
+    volumes:
+      - ./:/opt/healthriskai:ro
+    depends_on:
+      kibana:
+        condition: service_healthy
+    restart: "no"
+    networks: [backend]
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.4.8
+    profiles: ["monitor"]
+    hostname: filebeat
+    user: root                                         # reads the log files in the shared folder on every OS
+    command: ["filebeat", "-e", "--strict.perms=false", "-c", "/opt/healthriskai/infra/elastic/filebeat.yml"]
+    environment:
+      WRITER_PASSWORD: writer-lab                      # Filebeat signs in as lab11_writer (add documents only)
+    volumes:
+      - ./:/opt/healthriskai:ro                        # read-only: Filebeat cannot change the repository
+      - filebeat-data:/usr/share/filebeat/data         # remembers how far each file has been read
+    depends_on:
+      elastic-setup:
+        condition: service_completed_successfully
+    networks: [backend]
+
+  mailpit:
+    image: axllent/mailpit:v1.35.2
+    profiles: ["monitor"]
+    hostname: mailpit
+    ports:
+      - "127.0.0.1:8025:8025"   # Mailpit inbox (alert emails); its mail server (port 1025) stays inside Docker
+    networks: [backend]
+
+  airflow-db:
+    image: postgres:16
+    profiles: ["monitor"]
+    hostname: airflow-db
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow                       # local lab password: the database is not published
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db-data:/var/lib/postgresql/data       # DAG run history is kept after docker compose down
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    networks: [backend]
+
+  airflow:
+    image: healthriskai-airflow:1
+    build: ./infra/airflow
+    profiles: ["monitor"]
+    hostname: airflow
+    working_dir: /opt/healthriskai
+    # Writes the sign-in password for the admin user, then runs Airflow's scheduler, DAG processor, triggerer, and
+    # web server in this one container ("standalone"), with the LocalExecutor and the Postgres database.
+    command: ["bash", "-c", "echo '{\"admin\": \"healthriskai-lab\"}' > /opt/airflow/passwords.json && exec airflow standalone"]
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/healthriskai/labs/lab11/dags
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "30"   # look for new or changed DAG files every 30 seconds
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin          # user admin, role admin
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/passwords.json
+      AIRFLOW__API_AUTH__JWT_SECRET: lab11-local-jwt-secret          # signs Airflow's sign-in tokens
+      HEALTHRISKAI_ES_URL: http://elasticsearch:9200
+      HEALTHRISKAI_ES_USER: lab11_monitor              # the monitor signs in as lab11_monitor (read only)
+      HEALTHRISKAI_ES_PASSWORD: monitor-lab
+      HEALTHRISKAI_API: http://api:8000
+      HEALTHRISKAI_SMTP_HOST: mailpit
+      HEALTHRISKAI_SMTP_PORT: "1025"
+      HEALTHRISKAI_KIBANA_URL: http://kibana:5601
+      HEALTHRISKAI_MAILPIT_URL: http://mailpit:8025
+      ANALYST_PASSWORD: analyst-lab
+      ELASTIC_PASSWORD: healthriskai-lab
+      WRITER_PASSWORD: writer-lab
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./:/opt/healthriskai
+    ports:
+      - "127.0.0.1:8090:8080"   # Airflow (sign in as admin)
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+      elastic-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-s", "-f", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    networks: [backend]
+
 volumes:
   spark-ivy:
   mlflow-data:
+  es-data:
+  filebeat-data:
+  airflow-db-data:
 
 networks:
   backend:

@@ -1,0 +1,52 @@
+# Lab 11: Filebeat ships the HealthRiskAI log files to Elasticsearch. Each file goes to its own index:
+#   data/serving/requests.jsonl      the prediction API's audit log (Lab 10)    -> healthriskai-api
+#   data/monitoring/checks.jsonl     one line per monitoring round (Lab 11)      -> healthriskai-checks
+#   data/monitoring/alerts.jsonl     alerts the monitor sent (Lab 11)            -> healthriskai-alerts
+#   data/alerts/alerts.jsonl         drift alerts from the Lab 9 pipeline        -> healthriskai-lab9
+# Filebeat remembers how far it has read each file, so a restart does not send lines twice.
+
+filebeat.inputs:
+  - type: filestream
+    id: healthriskai-api
+    paths: ["/opt/healthriskai/data/serving/requests.jsonl"]
+    fields: {log_type: api}
+    fields_under_root: true
+    parsers: [{ndjson: {target: "", add_error_key: true}}]
+    prospector.scanner.fingerprint: {offset: 0, length: 64}   # files on a shared Windows folder: identify by content
+  - type: filestream
+    id: healthriskai-checks
+    paths: ["/opt/healthriskai/data/monitoring/checks.jsonl"]
+    fields: {log_type: checks}
+    fields_under_root: true
+    parsers: [{ndjson: {target: "", add_error_key: true}}]
+    prospector.scanner.fingerprint: {offset: 0, length: 64}
+  - type: filestream
+    id: healthriskai-alerts
+    paths: ["/opt/healthriskai/data/monitoring/alerts.jsonl"]
+    fields: {log_type: alerts}
+    fields_under_root: true
+    parsers: [{ndjson: {target: "", add_error_key: true}}]
+    prospector.scanner.fingerprint: {offset: 0, length: 64}
+  - type: filestream
+    id: healthriskai-lab9
+    paths: ["/opt/healthriskai/data/alerts/alerts.jsonl"]
+    fields: {log_type: lab9}
+    fields_under_root: true
+    parsers: [{ndjson: {target: "", add_error_key: true}}]
+    prospector.scanner.fingerprint: {offset: 0, length: 64}
+
+processors:
+  - drop_fields:                     # Filebeat's own details about the host and file; not needed in the lab
+      fields: ["agent", "ecs", "host", "input"]
+      ignore_missing: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  username: "lab11_writer"
+  password: "${WRITER_PASSWORD}"
+  index: "healthriskai-%{[log_type]}"
+  pipeline: "healthriskai-logs"
+
+setup.template.enabled: false        # setup.sh made the index template
+setup.ilm.enabled: false
+logging.level: warning

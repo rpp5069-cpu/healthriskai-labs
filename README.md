@@ -22,6 +22,7 @@ laptop with Docker.
 | Lab 8 | Execute Sprint 1 (continued): train, track, and register baseline models in MLflow; check fairness; test end to end | `labs/lab08` |
 | Lab 9 | Execute Sprint 2: an automated retraining pipeline with drift detection and champion/challenger promotion | `labs/lab09` |
 | Lab 10 | Execute Sprint 2 (continued): serve the models with a FastAPI prediction API, load test it, and roll back | `labs/lab10` |
+| Lab 11 | Execute Sprint 2 (continued): monitor the system with Elasticsearch, Kibana, and Airflow, alert on failures and drift, and close the sprint | `labs/lab11` |
 
 Open each lab from the link your instructor posts in Canvas when the lab opens. Work through the labs in order.
 Each lab's README has step-by-step instructions, the exact commands to type, and what you should see after each
@@ -58,7 +59,8 @@ You need these files on your computer from Lab 2 on. Pick one way:
 ```
 healthriskai-labs/
 ├── compose.yaml        the course infrastructure: Kafka and Spark from Lab 3 on, HDFS from Lab 5 on,
-│                       MLflow (and optionally MongoDB) from Lab 7 on, the prediction API in Lab 10
+│                       MLflow (and optionally MongoDB) from Lab 7 on, the prediction API in Lab 10,
+│                       monitoring (Elasticsearch, Kibana, Filebeat, Airflow, Mailpit) in Lab 11
 ├── bin/
 │   └── submit.sh       runs a PySpark script on the course Spark cluster
 ├── data/
@@ -66,7 +68,9 @@ healthriskai-labs/
 │   ├── prepare_iqvia.py         checks the IQVIA file and makes the Lab 3 sample
 │   └── build_patient_visits.py  Lab 4: IQVIA visits with synthetic patient identities
 ├── infra/
-│   └── ml/             the Python tools image for Labs 7 and up (MLflow, XGBoost, Evidently, FastAPI, Locust)
+│   ├── ml/             the Python tools image for Labs 7 and up (MLflow, XGBoost, Evidently, FastAPI, Locust)
+│   ├── airflow/        the Airflow image for Lab 11 (Airflow and Evidently)
+│   └── elastic/        Lab 11: Elasticsearch users and index setup, Filebeat settings
 ├── labs/
 │   ├── lab01/          Lab 1: preparation videos
 │   ├── lab02/          Lab 2: Docker install and test run (compose.yaml, site/)
@@ -77,7 +81,10 @@ healthriskai-labs/
 │   ├── lab07/          Lab 7: feature contract, MongoDB feature store, feature and model plan template
 │   ├── lab08/          Lab 8: model training, fairness check, integration tests
 │   ├── lab09/          Lab 9: retraining pipeline with drift detection, reliability tests
-│   └── lab10/          Lab 10: prediction API, API tests, load test
+│   ├── lab10/          Lab 10: prediction API, API tests, load test
+│   └── lab11/          Lab 11: monitor, Airflow DAG, failure tests, monitoring tests
+├── monitoring/
+│   └── alert_rules.yaml   Lab 11: the alert rules (thresholds), kept as code
 ├── scripts/
 │   ├── check-docker.ps1   environment check for Windows
 │   └── check-docker.sh    environment check for macOS and Linux

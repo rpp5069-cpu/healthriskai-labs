@@ -1,0 +1,70 @@
+# HealthRiskAI alert rules (Lab 11 and up). Airflow evaluates these every 5 minutes (the healthriskai_monitoring DAG).
+#
+# Each rule compares one metric with a limit. The metrics come from labs/lab11/monitor.py:
+#   api_up                1 if the prediction API answers GET /health, 0 if it does not
+#   requests              /predict requests in the window (from the API audit log in Elasticsearch)
+#   p95_latency_ms        95th-percentile latency of those requests, in milliseconds
+#   error_rate            share of /predict requests that failed (any status other than 200, except 401)
+#   unauthorized_count    requests rejected for a missing or wrong API key (status 401), any endpoint
+#   max_drift_distance    largest drift distance across the monitored features of the newest data batch
+#                         (Evidently, Wasserstein distance divided by the spread of the reference months)
+#   check_failures        how many of the round's checks (check_api, check_drift) could not run
+#
+# op is one of  >  >=  <  <=   A rule "fires" when  metric op value  is true.
+# min_requests: the latency and error-rate rules wait until the window has at least this many requests, so a
+# handful of requests cannot set them off.
+#
+# To change a limit, edit value below and save: the next run uses it. Rules are code: commit your changes.
+
+window_minutes: 5
+min_requests: 20
+
+rules:
+  - name: api_down
+    severity: critical
+    metric: api_up
+    op: "<"
+    value: 1
+    description: The prediction API does not answer its health check.
+
+  - name: latency_slo_breach
+    severity: warning
+    metric: p95_latency_ms
+    op: ">"
+    value: 150
+    description: p95 latency is above the 150 ms service-level objective from Lab 10.
+
+  - name: latency_critical
+    severity: critical
+    metric: p95_latency_ms
+    op: ">"
+    value: 200
+    description: p95 latency is above 200 ms; dashboard users will notice.
+
+  - name: prediction_error_rate
+    severity: critical
+    metric: error_rate
+    op: ">"
+    value: 0.02
+    description: More than 2% of prediction requests failed.
+
+  - name: unauthorized_requests
+    severity: warning
+    metric: unauthorized_count
+    op: ">="
+    value: 5
+    description: Five or more requests in the window were rejected for a missing or wrong API key.
+
+  - name: data_drift
+    severity: critical
+    metric: max_drift_distance
+    op: ">"
+    value: 0.25
+    description: The newest data batch has drifted from the previous 12 months on at least one monitored feature.
+
+  - name: monitor_check_failed
+    severity: warning
+    metric: check_failures
+    op: ">="
+    value: 1
+    description: A monitoring check could not run, so this round's results are incomplete.

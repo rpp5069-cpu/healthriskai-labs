@@ -1,0 +1,5 @@
+# Added to the Airflow image for Lab 11. apache-airflow is listed so pip keeps the version the image already has.
+# pandas stays on 2.3.3 (the version in the other lab images): Evidently 0.7.23 does not work with pandas 3.
+apache-airflow==3.3.2
+evidently==0.7.23
+pandas==2.3.3

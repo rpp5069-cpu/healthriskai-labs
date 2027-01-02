@@ -245,3 +245,56 @@ again. Docker Desktop also needs enough memory: **Settings** > **Resources**, at
 **`Bind for 127.0.0.1:8000 failed: port is already allocated`**
 Another program is using port 8000, often another development server. Stop it, or remove leftovers with `docker ps`
 and `docker rm -f NAME`, and run `docker compose up -d` again.
+
+## Lab 11: monitoring and alerting
+
+**`no such service: airflow`** (or `elasticsearch`, `kibana`, `mailpit`)
+These are in the Compose profile `monitor`. Set `$env:COMPOSE_PROFILES = "ml,serve,monitor"` (macOS / Linux:
+`export COMPOSE_PROFILES=ml,serve,monitor`) and run the start command again.
+
+**`elasticsearch` exits, or stays `(health: starting)` for more than 3 minutes**
+Look at `docker compose logs --tail 30 elasticsearch`. If it mentions memory, give Docker Desktop more:
+**Settings** > **Resources**, at least 8 GB, and stop the services this lab doesn't need with
+`docker compose stop kafka spark-master spark-worker namenode datanode`. If it mentions `max virtual memory areas`, the
+setting `node.store.allow_mmap: "false"` in `compose.yaml` was changed; put it back.
+
+**`elastic-setup` or `kibana-setup` exited with an error**
+Run `docker compose logs elastic-setup` (or `kibana-setup`). The line that starts with `FAILED` says which step
+Elasticsearch or Kibana refused. Both are safe to run again: `docker compose up elastic-setup` (or `kibana-setup`).
+
+**Kibana shows `Kibana server is not ready yet`**
+Kibana takes 1 to 2 minutes to start. Wait until `docker compose ps` shows `kibana` as `(healthy)`.
+
+**Kibana won't let you sign in**
+Sign in as `analyst` with the password `analyst-lab`. The users are created by `elastic-setup`; if it didn't finish,
+see above.
+
+**Discover shows no documents in the HealthRiskAI logs data view**
+Check the time range (top right): set it to **Last 1 hour**. Then check that the API has written requests
+(`Get-Content data\serving\requests.jsonl -Tail 1`) and that Filebeat is running (`docker compose ps filebeat`). Look at
+`docker compose logs --tail 20 filebeat` for errors. A new file needs at least one full line before Filebeat reads it.
+
+**Airflow shows no `healthriskai_monitoring` DAG**
+Airflow looks for new DAG files every 30 seconds. Wait a minute and refresh. If it still isn't there, run
+`docker compose exec airflow airflow dags list-import-errors` to see why Airflow couldn't load the file.
+
+**Airflow's log warns that the simple sign-in looks like a production setup**
+That warning is expected: Airflow's built-in sign-in is meant for development, and this lab runs on your own computer
+only. A real deployment signs users in through the organization's identity provider.
+
+**The monitor says `could not read the audit log from Elasticsearch`**
+Elasticsearch is down or still starting. The monitor still checks the API and drift. Start Elasticsearch with
+`docker compose up -d elasticsearch` and wait for `(healthy)`.
+
+**No alert email in Mailpit**
+An email goes out only when a rule **starts** firing, or stops. Check the last round:
+`docker compose exec airflow python labs/lab11/monitor.py --dry-run`. If a rule shows `FIRING` but no email came, it was
+already firing before; look in `data\monitoring\alerts.jsonl`. The latency and error-rate rules need at least 20
+requests in the last 5 minutes: run `traffic.py` while you wait.
+
+**`Permission denied` writing `data/monitoring`** (Linux only)
+The Airflow container runs as user 50000. Give it the folder: `mkdir -p data/monitoring && sudo chown -R 50000:0 data/monitoring`.
+
+**`Bind for 127.0.0.1:5601 (or 8090, 8025, 9200) failed: port is already allocated`**
+Another program is using that port. Stop it, or remove leftovers with `docker ps` and `docker rm -f NAME`, and start
+again.
